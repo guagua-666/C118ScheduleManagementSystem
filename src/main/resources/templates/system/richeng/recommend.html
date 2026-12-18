@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('日程管理列表')" />
+</head>
+<body class="gray-bg">
+     <div class="container-div">
+        <div class="row">
+
+            <div class="col-sm-12 select-table table-striped">
+                <table id="bootstrap-table"></table>
+            </div>
+        </div>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var editFlag = [[${@permission.hasPermi('system:richeng:edit')}]];
+        var removeFlag = [[${@permission.hasPermi('system:richeng:remove')}]];
+        var jibieDatas = [[${@dict.getType('jibie')}]];
+        var stateDatas = [[${@dict.getType('shenhe_state')}]];
+        var fabuzheDatas = [[${@dict.getType('fabuzhe')}]];
+        var user = [[${user}]];
+        var prefix = ctx + "system/richeng";
+
+        $(function() {
+            var options = {
+                url: prefix + "/recommend",
+                createUrl: prefix + "/add",
+                updateUrl: prefix + "/edit/{id}",
+                removeUrl: prefix + "/remove",
+                exportUrl: prefix + "/export",
+                modalName: "智能推荐",
+                columns: [{
+                    checkbox: true
+                },
+                {
+                    field: 'id',
+                    title: 'ID',
+                    visible: false
+                },
+                {
+                    field: 'jibie',
+                    title: '级别',
+                    formatter: function(value, row, index) {
+                       return $.table.selectDictLabel(jibieDatas, value);
+                    }
+                },
+                {
+                    field: 'toUser',
+                    title: '人员'
+                },
+                {
+                    field: 'content',
+                    title: '内容'
+                },
+                {
+                    field: 'beginTime',
+                    title: '开始时间'
+                },
+                {
+                    field: 'endTime',
+                    title: '结束时间'
+                }]
+            };
+            $.table.init(options);
+        });
+        function changeState(id,state){
+        	$.modal.confirm("确认操作？", function() {
+        		$.operate.post(prefix + "/edit", { "id": id, "state": state });
+        	})
+        }
+    </script>
+</body>
+</html>
